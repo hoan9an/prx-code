@@ -1,0 +1,118 @@
+name: PRX Code Desktop Release (macOS, Linux, Windows)
+
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: "Which desktop targets to build"
+        required: false
+        default: "mac"
+        type: choice
+        options:
+          - mac
+          - mac-arm64
+          - mac-x64
+          - all
+  push:
+    tags:
+      - "prx-v*"
+
+jobs:
+  select-targets:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - id: set-matrix
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          TARGET_INPUT: ${{ inputs.targets }}
+        run: |
+          node -e '
+            const all = [
+              { os: "macos-15", target_os: "mac", target_arch: "arm64", group: "mac-arm64" },
+              { os: "macos-15-intel", target_os: "mac", target_arch: "x64", group: "mac-x64" },
+              { os: "ubuntu-24.04", target_os: "linux", target_arch: "x64", group: "linux-x64" },
+              { os: "windows-latest", target_os: "win", target_arch: "x64", group: "win-x64" },
+            ];
+            const eventName = process.env.EVENT_NAME;
+            const choice = process.env.TARGET_INPUT || "mac";
+            const include = eventName === "push" || choice === "all"
+              ? all
+              : choice === "mac"
+                ? all.filter((item) => item.target_os === "mac")
+                : all.filter((item) => item.group === choice);
+            const fs = require("node:fs");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify({ include })}\n`);
+          '
+
+  build-desktop:
+    needs: select-targets
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.select-targets.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      ZCODE_ENV: production
+      ZCODE_TARGET_OS: ${{ matrix.target_os }}
+      ZCODE_TARGET_ARCH: ${{ matrix.target_arch }}
+      ZCODE_ELECTRON_RUNTIME_MIRROR: "https://github.com/electron/electron/releases/download/"
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install Linux packaging deps
+        if: matrix.target_os == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm libarchive-tools zstd libfuse2t64 libx11-dev libxkbfile-dev libsecret-1-dev libgtk-3-dev libnss3 libasound2t64
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared & desktop
+        run: |
+          pnpm --filter @zcode/shared exec tsc -b
+          pnpm --filter @zcode/desktop run build
+
+      - name: Package installer
+        run: pnpm --filter @zcode/desktop run bundle --os ${{ matrix.target_os }} --arch ${{ matrix.target_arch }}
+
+      - name: Compute checksums
+        shell: bash
+        run: |
+          cd packages/desktop/dist
+          rm -f SHA256SUMS.txt
+          for f in *.exe *.dmg *.zip *.AppImage *.deb *.rpm; do
+            [ -f "$f" ] && sha256sum "$f" >> SHA256SUMS.txt || true
+          done
+          ls -lh
+
+      - name: Upload desktop artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: prx-code-${{ matrix.target_os }}-${{ matrix.target_arch }}
+          path: |
+            packages/desktop/dist/*.exe
+            packages/desktop/dist/*.blockmap
+            packages/desktop/dist/*.dmg
+            packages/desktop/dist/*.zip
+            packages/desktop/dist/*.AppImage
+            packages/desktop/dist/*.deb
+            packages/desktop/dist/*.rpm
+            packages/desktop/dist/*.yml
+            packages/desktop/dist/SHA256SUMS.txt

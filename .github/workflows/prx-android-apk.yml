@@ -1,0 +1,42 @@
+name: PRX Code Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "prx-v*"
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build debug APK (sideloadable)
+        working-directory: packages/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Compute checksum
+        working-directory: packages/android/app/build/outputs/apk/debug
+        run: |
+          cp app-debug.apk PRX-Code-4.1.0-android.apk
+          sha256sum PRX-Code-4.1.0-android.apk > PRX-Code-4.1.0-android.apk.sha256
+          ls -lh PRX-Code-4.1.0-android.apk*
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: prx-code-android-apk
+          path: |
+            packages/android/app/build/outputs/apk/debug/PRX-Code-4.1.0-android.apk*

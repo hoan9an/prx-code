@@ -1,0 +1,16 @@
+"remote_launcher_title" = "PRX Remote";
+"remote_launcher_description" = "Mở liên kết điều khiển từ xa từ mã QR trên máy tính.";
+"remote_url_label" = "Địa chỉ điều khiển";
+"remote_url_invalid" = "Vui lòng nhập liên kết PRX Code Remote hợp lệ trên VibePRX.";
+"remote_open_button" = "Mở điều khiển từ xa";
+"remote_scan_button" = "Quét mã QR";
+"remote_scan_title" = "Quét mã QR trên máy tính";
+"remote_scan_hint" = "Hướng camera vào mã QR điều khiển từ xa trong PRX Code.";
+"remote_scan_invalid" = "Mã QR này không phải liên kết PRX Code Remote.";
+"remote_scan_permission_denied" = "Cần quyền camera để quét mã QR.";
+"remote_scan_camera_failed" = "Không thể mở camera.";
+"remote_recent_title" = "Liên kết gần đây";
+"remote_recent_clear" = "Xóa";
+"remote_screen_title" = "Điều khiển từ xa";
+"remote_reload_button" = "Tải lại";
+"remote_close_button" = "Đóng";

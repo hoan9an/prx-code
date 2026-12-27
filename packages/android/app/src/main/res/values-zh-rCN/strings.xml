@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PRX Code</string>
+    <string name="remote_launcher_title">PRX Remote</string>
+    <string name="remote_launcher_description">打开桌面二维码里的远控链接。</string>
+    <string name="remote_url_label">远控链接</string>
+    <string name="remote_url_placeholder">https://app.vibeprx.com/remote?sid=...</string>
+    <string name="remote_url_invalid">请输入有效的 VibePRX PRX Code 远控链接。</string>
+    <string name="remote_open_button">打开远程控制</string>
+    <string name="remote_scan_button">扫码打开</string>
+    <string name="remote_scan_title">扫描桌面二维码</string>
+    <string name="remote_scan_hint">将摄像头对准 PRX Code 远程控制二维码。</string>
+    <string name="remote_scan_invalid">这个二维码不是 PRX Code 远控链接。</string>
+    <string name="remote_scan_permission_denied">需要相机权限才能扫描二维码。</string>
+    <string name="remote_scan_camera_failed">无法启动相机。</string>
+    <string name="remote_recent_title">最近打开</string>
+    <string name="remote_recent_clear">清空</string>
+    <string name="remote_screen_title">远程控制</string>
+    <string name="remote_reload_button">重载</string>
+    <string name="remote_close_button">关闭</string>
+    <string name="remote_retry_button">重试</string>
+    <string name="remote_load_failed_title">远程控制加载失败</string>
+    <string name="remote_keep_alive_title">PRX Code 远程控制运行中</string>
+    <string name="remote_keep_alive_text">正在保持本次手机远控会话可恢复。</string>
+    <string name="remote_keep_alive_channel">远程控制</string>
+    <string name="remote_keep_alive_channel_description">PRX Code 手机远控会话的连接状态。</string>
+    <string name="update_check_button">检查更新 (v%1$s)</string>
+    <string name="update_checking">正在检查更新...</string>
+    <string name="update_up_to_date">已是最新版本 (v%1$s)。</string>
+    <string name="update_available_title">发现新版本 v%1$s</string>
+    <string name="update_available_body">PRX Code v%2$s 已发布（当前 v%1$s，%3$s MB）。下载后将校验 SHA-256 再安装。</string>
+    <string name="update_downloading_title">正在下载 v%1$s</string>
+    <string name="update_download_progress">下载进度：%1$d%%</string>
+    <string name="update_ready_title">v%1$s 已就绪</string>
+    <string name="update_ready_body">PRX Code v%1$s 已通过 SHA-256 校验，点击安装即可升级。</string>
+    <string name="update_permission_title">允许安装应用</string>
+    <string name="update_permission_body">请授权 PRX Code 安装未知应用，返回后即可继续升级。</string>
+    <string name="update_failed_body">更新失败：%1$s</string>
+    <string name="update_download_button">下载</string>
+    <string name="update_install_button">安装</string>
+    <string name="update_open_settings_button">打开设置</string>
+    <string name="update_cancel_button">取消</string>
+    <string name="update_skip_button">跳过</string>
+    <string name="update_later_button">稍后</string>
+</resources>

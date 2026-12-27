@@ -1,0 +1,29 @@
+name: PRXCodeRemote
+options:
+  bundleIdPrefix: com.vibeprx
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+settings:
+  base:
+    MARKETING_VERSION: "4.1.0"
+    CURRENT_PROJECT_VERSION: "2"
+    PRODUCT_NAME: "PRX Code"
+    SWIFT_VERSION: "5.10"
+targets:
+  PRXCodeRemote:
+    type: application
+    platform: iOS
+    sources:
+      - path: PRXCodeRemote
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vibeprx.prxcode
+        INFOPLIST_FILE: PRXCodeRemote/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        DEVELOPMENT_TEAM: ""
+        ENABLE_BITCODE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"

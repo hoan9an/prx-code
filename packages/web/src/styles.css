@@ -1,0 +1,67 @@
+@import "@zcode/ui/styles.css";
+
+/* Shared styles only scan @zcode/ui; include Web standalone utility classes too. */
+@source "./**/*.{ts,tsx}";
+
+/* Scoped visual polish for PRX Code Web Remote desktop & mobile workspace */
+html[data-prx-web-remote="true"] {
+  --prx-remote-gold: #e5b359;
+}
+
+/* Subtle sidebar vs workspace separation */
+html[data-prx-web-remote="true"] aside[data-testid="sidebar"] {
+  background: color-mix(in oklab, var(--color-sidebar) 94%, #000000);
+}
+
+/* Frosted elevated workspace header */
+html[data-prx-web-remote="true"] header[data-testid="workspace-header"] {
+  background: color-mix(in oklab, var(--color-header) 86%, var(--color-background));
+  backdrop-filter: blur(12px);
+}
+
+/* Center wide-screen reading column & composer so content stays balanced on 1920px+ monitors */
+html[data-prx-web-remote="true"] [data-v4-timeline-content-column="true"],
+html[data-prx-web-remote="true"] [data-testid="v4-composer"] {
+  max-width: min(100%, 920px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Calm the left turn-navigator rail until hovered */
+html[data-prx-web-remote="true"] .zcode-turn-navigator-enter {
+  opacity: 0.36;
+  transition: opacity 180ms ease;
+}
+
+html[data-prx-web-remote="true"] .zcode-turn-navigator-enter:hover {
+  opacity: 1;
+}
+
+/* Elevated composer inner card with warm Obsidian Gold focus ring */
+html[data-prx-web-remote="true"] [data-testid="v4-composer"] .rounded-2xl {
+  box-shadow: 0 12px 32px -20px rgba(0, 0, 0, 0.72);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+html[data-prx-web-remote="true"] [data-testid="v4-composer"] .rounded-2xl:focus-within {
+  border-color: color-mix(in oklab, var(--prx-remote-gold) 45%, var(--color-border));
+  box-shadow:
+    0 14px 36px -18px rgba(0, 0, 0, 0.78),
+    0 0 0 1px color-mix(in oklab, var(--prx-remote-gold) 22%, transparent);
+}
+
+/* Refined thin scrollbars in Web Remote */
+html[data-prx-web-remote="true"] * {
+  scrollbar-width: thin;
+}
+
+html[data-prx-web-remote="true"] *::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+html[data-prx-web-remote="true"] *::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background: color-mix(in oklab, var(--color-border-hover) 72%, transparent);
+  background-clip: padding-box;
+}

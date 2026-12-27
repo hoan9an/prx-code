@@ -1,0 +1,55 @@
+name: PRX Code iOS IPA (unsigned sideload)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "prx-v*"
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: packages/ios
+        run: xcodegen generate
+
+      - name: Build unsigned Release app (iphoneos)
+        working-directory: packages/ios
+        run: |
+          xcodebuild \
+            -project PRXCodeRemote.xcodeproj \
+            -scheme PRXCodeRemote \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            clean build
+
+      - name: Package unsigned IPA
+        working-directory: packages/ios
+        run: |
+          mkdir -p out/Payload
+          cp -R "build/Build/Products/Release-iphoneos/PRX Code.app" out/Payload/
+          cd out
+          zip -qry "PRX-Code-4.1.0-unsigned.ipa" Payload
+          shasum -a 256 "PRX-Code-4.1.0-unsigned.ipa" > "PRX-Code-4.1.0-unsigned.ipa.sha256"
+          ls -lh PRX-Code-4.1.0-unsigned.ipa*
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: prx-code-ios-ipa
+          path: |
+            packages/ios/out/*.ipa
+            packages/ios/out/*.sha256
