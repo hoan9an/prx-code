@@ -31,7 +31,7 @@ jobs:
         run: |
           node -e '
             const all = [
-              { os: "macos-15", target_os: "mac", target_arch: "arm64", group: "mac-arm64" },
+              { os: "macos-26", target_os: "mac", target_arch: "arm64", group: "mac-arm64" },
               { os: "macos-15-intel", target_os: "mac", target_arch: "x64", group: "mac-x64" },
               { os: "ubuntu-24.04", target_os: "linux", target_arch: "x64", group: "linux-x64" },
               { os: "windows-latest", target_os: "win", target_arch: "x64", group: "win-x64" },
