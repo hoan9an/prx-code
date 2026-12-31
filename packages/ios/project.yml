@@ -6,7 +6,7 @@ options:
   xcodeVersion: "16.0"
 settings:
   base:
-    MARKETING_VERSION: "4.1.0"
+    MARKETING_VERSION: "4.2.2"
     CURRENT_PROJECT_VERSION: "2"
     PRODUCT_NAME: "PRX Code"
     SWIFT_VERSION: "5.10"

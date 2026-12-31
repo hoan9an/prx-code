@@ -22,6 +22,28 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # Deprecated "tools" package was removed from sdkmanager; install only platform-tools.
+          packages: "platform-tools"
+
+      - name: Resolve version
+        id: ver
+        shell: bash
+        run: |
+          V="$(grep -oE 'versionName\s*=\s*"[^"]+"' packages/android/app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)"/\1/')"
+          if [ -z "$V" ]; then
+            echo "Could not read versionName from packages/android/app/build.gradle.kts"
+            exit 1
+          fi
+          if [[ "${GITHUB_REF_NAME:-}" == prx-v* ]]; then
+            TAG_V="${GITHUB_REF_NAME#prx-v}"
+            if [ "$TAG_V" != "$V" ]; then
+              echo "Tag ${GITHUB_REF_NAME} ($TAG_V) != Android versionName ($V)"
+              exit 1
+            fi
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Building PRX Code Android v$V"
 
       - name: Build debug APK (sideloadable)
         working-directory: packages/android
@@ -30,13 +52,16 @@ jobs:
       - name: Compute checksum
         working-directory: packages/android/app/build/outputs/apk/debug
         run: |
-          cp app-debug.apk PRX-Code-4.1.0-android.apk
-          sha256sum PRX-Code-4.1.0-android.apk > PRX-Code-4.1.0-android.apk.sha256
-          ls -lh PRX-Code-4.1.0-android.apk*
+          FILE="PRX-Code-${{ steps.ver.outputs.version }}-android.apk"
+          cp app-debug.apk "${FILE}"
+          sha256sum "${FILE}" > "${FILE}.sha256"
+          ls -lh "${FILE}"*
+          cat "${FILE}.sha256"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: prx-code-android-apk
           path: |
-            packages/android/app/build/outputs/apk/debug/PRX-Code-4.1.0-android.apk*
+            packages/android/app/build/outputs/apk/debug/PRX-Code-${{ steps.ver.outputs.version }}-android.apk*
+          if-no-files-found: error

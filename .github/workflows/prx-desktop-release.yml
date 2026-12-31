@@ -12,6 +12,8 @@ on:
           - mac
           - mac-arm64
           - mac-x64
+          - linux-x64
+          - win-x64
           - all
   push:
     tags:
@@ -34,7 +36,7 @@ jobs:
               { os: "macos-26", target_os: "mac", target_arch: "arm64", group: "mac-arm64" },
               { os: "macos-15-intel", target_os: "mac", target_arch: "x64", group: "mac-x64" },
               { os: "ubuntu-24.04", target_os: "linux", target_arch: "x64", group: "linux-x64" },
-              { os: "windows-latest", target_os: "win", target_arch: "x64", group: "win-x64" },
+              { os: "windows-2022", target_os: "win", target_arch: "x64", group: "win-x64" },
             ];
             const eventName = process.env.EVENT_NAME;
             const choice = process.env.TARGET_INPUT || "mac";
@@ -83,6 +85,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Verify version sync
+        run: node scripts/check-version-sync.mjs
 
       - name: Build shared & desktop
         run: |
