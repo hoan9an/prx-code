@@ -1,5 +1,10 @@
 import type { WebRemoteControlRelayV2Device } from "@zcode/shared/web-remote-relay";
-import type { KnownDevice, WebRemoteControlDeviceGroup } from "#src/web-remote-control/contract.js";
+import type {
+  KnownDevice,
+  WebRemoteControlConnectedTerminal,
+  WebRemoteControlDeviceGroup,
+} from "#src/web-remote-control/contract.js";
+import type { WebRemoteControlRemoteTerminalInfo } from "#src/web-remote-control/contracts/transport.js";
 
 /**
  * MID groups devices for display while preserving every online SID for isolated connections.
@@ -37,6 +42,7 @@ export function groupWebRemoteControlDevices(
         onlineConnections: [],
         offlineConnections: [],
         activeTerminalCount: 0,
+        activeTerminals: [],
       };
       groups.set(record.device_mid, group);
     }
@@ -51,6 +57,14 @@ export function groupWebRemoteControlDevices(
     if (record.online) {
       group.onlineConnections.push(record);
       group.activeTerminalCount = (group.activeTerminalCount ?? 0) + (record.terminal_count ?? 0);
+      const rawTerms = (record as { active_terminals?: WebRemoteControlRemoteTerminalInfo[] })
+        .active_terminals;
+      if (Array.isArray(rawTerms) && rawTerms.length > 0) {
+        for (const t of rawTerms) {
+          const item: WebRemoteControlConnectedTerminal = { ...t, device_sid: record.device_sid };
+          group.activeTerminals?.push(item);
+        }
+      }
     } else {
       group.offlineConnections?.push(record);
     }

@@ -1,7 +1,7 @@
 const VIBEPRX_ROOT_DOMAIN = "vibeprx.com";
 
 export const PRX_CODE_CLIENT_HEADER = "x-prx-client";
-export const PRX_CODE_CLIENT_VALUE = "prx-code/0.5.0";
+export const PRX_CODE_CLIENT_VALUE = "prx-code/4.2.2";
 export const PRX_SESSION_MODE_HEADER = "x-prx-session-mode";
 
 export function isVibePrxBaseUrl(baseURL: string | undefined): boolean {

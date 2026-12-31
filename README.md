@@ -1,7 +1,9 @@
-# ZCode
+# PRX Code
+
+> **PRX Code** 是 VibePRX 的桌面、Web 与终端编程客户端，基于开源项目 [ZCode v4.0.0](https://github.com/zai-org/ZCode)（Apache-2.0）开发。参见 [PRX-CODE-NOTICE.md](PRX-CODE-NOTICE.md) 与 [LICENSE](LICENSE)。
 
 <div align="center">
-  <img src="public/logo/icons/1024x1024.png" alt="ZCode" width="128" height="128" />
+  <img src="public/logo/icons/1024x1024.png" alt="PRX Code" width="128" height="128" />
 </div>
 <p align="center">
   <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=47ag983c-8fcb-4d6d-814b-5395193a712c&amp;qr_code=true">飞书社群</a> ·

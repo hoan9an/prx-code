@@ -1,6 +1,6 @@
 ---
 name: diagnosing-commands
-description: Use to diagnose and fix ZCode custom slash-command (/command) configuration problems in the ZCode client. Applies when a command is missing, is overridden by a higher-precedence command of the same name, has a frontmatter parse error, is dropped for having an empty body, has an invalid name, does not substitute $ARGUMENTS/$1, uses a colon rather than a slash for nested names, has a misspelled frontmatter key, or disappears because the plugin providing it is disabled. Provides the discovery order, how to inspect commands in the client, common pitfalls, and a step-by-step localization and repair workflow.
+description: Use to diagnose and fix PRX Code custom slash-command (/command) configuration problems in the PRX Code client. Applies when a command is missing, is overridden by a higher-precedence command of the same name, has a frontmatter parse error, is dropped for having an empty body, has an invalid name, does not substitute $ARGUMENTS/$1, uses a colon rather than a slash for nested names, has a misspelled frontmatter key, or disappears because the plugin providing it is disabled. Provides the discovery order, how to inspect commands in the client, common pitfalls, and a step-by-step localization and repair workflow.
 ---
 
 # Diagnosing Command Configuration
@@ -14,17 +14,17 @@ A person inspects commands from the **`/` menu** (the Commands group) in the inp
 ## 1. Discovery order (earlier locations take precedence)
 
 1. Explicitly configured roots
-2. User `~/.zcode/commands`
+2. User `~/.prx-code/commands`
 3. User `~/.agents/commands`
-4. Workspace `.zcode/commands` (from the current directory up to the repository root; every level counts)
+4. Workspace `.prx-code/commands` (from the current directory up to the repository root; every level counts)
 5. Workspace `.agents/commands`
 6. Enabled **plugin** command roots (lowest precedence)
 
-Within a level, `.zcode` is scanned before `.agents`. Subdirectories are scanned recursively, and a nested path joins into the command name with a colon.
+Within a level, `.prx-code` is scanned before `.agents`. Subdirectories are scanned recursively, and a nested path joins into the command name with a colon.
 
 ## 2. Deduplication rule (first match wins)
 
-The key is the **normalized command name** (the relative path with `.md` removed, separators replaced by `:`, lowercased). The **first occurrence — the highest-precedence location — wins**: user overrides workspace, `.zcode` overrides `.agents`, and local files override plugins. Duplicates are ignored.
+The key is the **normalized command name** (the relative path with `.md` removed, separators replaced by `:`, lowercased). The **first occurrence — the highest-precedence location — wins**: user overrides workspace, `.prx-code` overrides `.agents`, and local files override plugins. Duplicates are ignored.
 
 There is also an **interactive-surface-only** filter: a command whose name matches a built-in slash command (or `compress`) is filtered out of the live `/` menu, though it is still present on disk.
 
@@ -43,14 +43,14 @@ There is also an **interactive-surface-only** filter: a command whose name match
 
 ## 5. Common pitfalls (symptom → cause → fix)
 
-1. **Missing — wrong directory** — the `.md` is not under a scanned root (for example a singular `.zcode/command/`, or above the repository root). → Move it into `~/.zcode/commands/` or `<repo>/.zcode/commands/`.
+1. **Missing — wrong directory** — the `.md` is not under a scanned root (for example a singular `.prx-code/command/`, or above the repository root). → Move it into `~/.prx-code/commands/` or `<repo>/.prx-code/commands/`.
 2. **Missing — invalid name** — the file exists but no command appears. The file name violates the pattern (uppercase, spaces, dots, leading `-`/`_`, or over 64 characters). → Rename to a valid lowercase name; namespace with subdirectories (which become `:`), not dots.
 3. **Overridden by a higher-precedence duplicate** — a different command runs, or your edits have no effect. First match wins. → Find the higher-precedence copy in discovery order and rename or remove it. Local files always beat plugins.
 4. **Frontmatter parse error** — a key is silently missing. The flat parser reads only single-line top-level keys; indented lines and multi-line arrays are dropped. → Keep every value on one line; write lists inline, e.g. `allowed-tools: Read, Bash`.
 5. **Empty command is dropped** — both the description and the body are empty. → Add a `description:` or at least one non-empty body line.
 6. **Unknown frontmatter key (misspelling)** — `model`/`skills`/`allowed-tools` have no effect. → Use the hyphenated keys: `allowed-tools` (not `allowed_tools`), `argument-hint`, `disable-noninteractive`.
 7. **`$ARGUMENTS`/`$1` does not substitute** — the placeholder appears literally or is empty. The body has no placeholder (arguments are appended under "User arguments:" by design), `$1` is out of range, or a form like `${ARGUMENTS}` is not recognized. → Use the exact `$ARGUMENTS`/`$1` tokens.
-8. **Dynamic shell does not run on its own** — a `` !`...` `` or fenced `!` block is not executed when the command is invoked, and its output is not pasted in beforehand. ZCode rewrites each block into an instruction for the model to run that command with the Bash tool, so it appears as a normal tool call with the usual approval prompt (and plan mode can deny it). → Expect that tool call; if the command must not depend on shell output, use static text or `$ARGUMENTS` instead.
+8. **Dynamic shell does not run on its own** — a `` !`...` `` or fenced `!` block is not executed when the command is invoked, and its output is not pasted in beforehand. PRX Code rewrites each block into an instruction for the model to run that command with the Bash tool, so it appears as a normal tool call with the usual approval prompt (and plan mode can deny it). → Expect that tool call; if the command must not depend on shell output, use static text or `$ARGUMENTS` instead.
 9. **A plugin command is missing** — a disabled plugin contributes no command roots, or a local same-named file is shadowing it. → Enable the plugin in **Settings → Plugin Management**, and ensure no local duplicate shadows it.
 10. **Disabled by configuration** — a valid command silently disappears. The configuration disables it by the command file's absolute path (not the command name). → Set that path's `enable` to `true` or remove it.
 11. **`/` versus `:` confusion** — `/review/code` reports not found although `review/code.md` exists. Subdirectories map to `:`, so the real name is `review:code`. → Invoke `/review:code`.

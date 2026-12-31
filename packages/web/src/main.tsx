@@ -92,11 +92,14 @@ import {
   renameWebRemoteControlDevice,
   deleteWebRemoteControlDevice,
   pruneOfflineWebRemoteControlDevices,
+  kickWebRemoteControlTerminal,
   createWebRemoteControlBridgeRecoveryRunner,
   acceptWebRemoteControlBridgeInvalidation,
   resolveWebRemoteControlRecoveryTarget,
   getWebRemoteControlBridgeRecoveryRetryDelay,
   WebRemoteControlTerminalTransport,
+  type WebRemoteControlClientInfo,
+  type WebRemoteControlStandbyInfo,
   type WebRemoteControlTerminalTransportDiagnostic,
   type WebRemoteControlTerminalTransportState,
   createWebRemoteControlAppPayloadRequester,
@@ -119,6 +122,7 @@ import {
 import {
   WebRemoteControlDeviceListPage,
   WebRemoteControlLoadingScreen,
+  WebRemoteControlStandbyScreen,
   type WebRemoteControlConnectingDevice,
   WebRemoteControlFailureScreen,
   resolveWebRemoteControlScreenLocale,
@@ -467,6 +471,10 @@ const remoteEntry = new WebRemoteControlEntry({
           onPruneOffline={async () => {
             const jwt = webAuthService.getZCodeJwtToken() ?? "";
             return pruneOfflineWebRemoteControlDevices(window.location.origin, jwt);
+          }}
+          onKickTerminal={async (deviceSid, terminalSid) => {
+            const jwt = webAuthService.getZCodeJwtToken() ?? "";
+            return kickWebRemoteControlTerminal(window.location.origin, jwt, deviceSid, terminalSid);
           }}
           locale={resolveWebRemoteControlScreenLocale(navigator.language)}
         />,
@@ -859,6 +867,45 @@ function resolveExternalRelayWsUrl(): string {
   return resolveWebRemoteControlRelayWsUrl({ endpointOrigin: window.location.origin });
 }
 
+function getOrCreateTabClientInstanceId(): string {
+  const key = "prx-remote-tab-instance-id";
+  try {
+    const existing = window.sessionStorage.getItem(key);
+    if (existing && existing.length >= 8) return existing;
+    const next = createWebRemoteControlRequestId("tab");
+    window.sessionStorage.setItem(key, next);
+    return next;
+  } catch {
+    return createWebRemoteControlRequestId("tab");
+  }
+}
+
+function detectBrowserClientInfo(): WebRemoteControlClientInfo {
+  const ua = navigator.userAgent || "";
+  let browser = "Browser";
+  if (/EdgA?\/|EdgiOS\//i.test(ua)) browser = "Edge";
+  else if (/CriOS\/|Chrome\//i.test(ua) && !/OPR\//i.test(ua)) browser = "Chrome";
+  else if (/FxiOS\/|Firefox\//i.test(ua)) browser = "Firefox";
+  else if (/OPR\/|Opera/i.test(ua)) browser = "Opera";
+  else if (/Safari\//i.test(ua) && !/Chrome|Chromium/i.test(ua)) browser = "Safari";
+
+  let os = "";
+  if (/iPhone/i.test(ua)) os = "iPhone";
+  else if (/iPad/i.test(ua)) os = "iPad";
+  else if (/Android/i.test(ua)) os = "Android";
+  else if (/Windows/i.test(ua)) os = "Windows";
+  else if (/Macintosh|Mac OS X/i.test(ua)) os = "macOS";
+  else if (/Linux/i.test(ua)) os = "Linux";
+
+  const kind: WebRemoteControlClientInfo["kind"] = /iPhone|Android.*Mobile/i.test(ua)
+    ? "mobile"
+    : /iPad|Android(?!.*Mobile)/i.test(ua)
+      ? "tablet"
+      : "desktop";
+
+  return { label: [browser, os].filter(Boolean).join(" · "), browser, os, kind };
+}
+
 function renderWebRemoteControlLoading(
   state: WebRemoteControlTerminalTransportState,
   device: WebRemoteControlConnectingDevice,
@@ -870,6 +917,24 @@ function renderWebRemoteControlLoading(
       state={state}
       locale={resolveWebRemoteControlScreenLocale(navigator.language)}
       device={device}
+      onChooseOtherDevice={onChooseOtherDevice}
+    />,
+  );
+}
+
+function renderWebRemoteControlStandby(
+  standby: WebRemoteControlStandbyInfo,
+  deviceName: string | undefined,
+  onTakeover: () => void,
+  onChooseOtherDevice?: () => void,
+): void {
+  document.title = "PRX Code - Standby";
+  root.render(
+    <WebRemoteControlStandbyScreen
+      standby={standby}
+      deviceName={deviceName}
+      locale={resolveWebRemoteControlScreenLocale(navigator.language)}
+      onTakeover={onTakeover}
       onChooseOtherDevice={onChooseOtherDevice}
     />,
   );
@@ -1181,6 +1246,8 @@ async function bootstrapExternalRelayWebRemoteControl(
     deviceSid: relayParams.deviceSid,
     deviceMid: relayParams.deviceMid,
     appVersion: relayParams.appVersion,
+    clientInstanceId: getOrCreateTabClientInstanceId(),
+    clientInfo: detectBrowserClientInfo(),
     getToken,
     onRawTransportPayload: (payload) =>
       pendingRelayProtocol?.acceptPayload(payload) ||
@@ -1247,14 +1314,46 @@ async function bootstrapExternalRelayWebRemoteControl(
         renderBootstrapFailure(toWebRemoteControlFailure(payload.reason, payload.error));
       }
     },
+    onStandbyChange: (standby) => {
+      if (terminated) return;
+      if (standby) {
+        // Tear down stale RPC registration so resuming control bootstraps cleanly against desktop.
+        activeBridgeServiceRegistration?.dispose();
+        activeBridgeServiceRegistration = undefined;
+        pendingRelayProtocol?.markDegraded("standby");
+        pendingRelayProtocol = undefined;
+        activeRelayProtocol?.markDegraded("standby");
+        activeRelayProtocol = undefined;
+        ready = false;
+        bootstrapping = false;
+        renderWebRemoteControlStandby(
+          standby,
+          connectingDevice.name,
+          () => {
+            renderWebRemoteControlLoading(
+              "connecting",
+              connectingDevice,
+              deviceNavigation.chooseOtherDevice,
+            );
+            transport.takeover();
+          },
+          deviceNavigation.chooseOtherDevice,
+        );
+      }
+    },
     onStateChange: (state) => {
       if (terminated || versionGuard.isBlocked()) {
         return;
       }
-      taskViewPublisher.transportStateChanged(state, terminalTransportState);
-      terminalTransportState = state;
+      const uiState: UiWebRemoteControlTerminalTransportState =
+        state === "standby" ? "waiting" : state;
+      taskViewPublisher.transportStateChanged(uiState, terminalTransportState);
+      terminalTransportState = uiState;
       if (state !== "paired") versionGuard.invalidate();
-      setWebRemoteControlTerminalTransportState(state);
+      setWebRemoteControlTerminalTransportState(uiState);
+      if (state === "standby") {
+        return;
+      }
       if (!ready) {
         renderWebRemoteControlLoading(state, connectingDevice, deviceNavigation.chooseOtherDevice);
       }

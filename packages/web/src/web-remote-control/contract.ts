@@ -3,6 +3,12 @@ import type { WebRemoteControlRelayV2Device } from "@zcode/shared/web-remote-rel
 import type { WebOAuthProviderId } from "#src/auth/contract.js";
 import type { WebAuthService } from "#src/auth/contract.js";
 
+import type { WebRemoteControlRemoteTerminalInfo } from "#src/web-remote-control/contracts/transport.js";
+
+export interface WebRemoteControlConnectedTerminal extends WebRemoteControlRemoteTerminalInfo {
+  device_sid: string;
+}
+
 export interface WebRemoteControlDeviceGroup {
   deviceMid: string;
   name?: string;
@@ -12,6 +18,7 @@ export interface WebRemoteControlDeviceGroup {
   offlineConnections?: WebRemoteControlRelayV2Device[];
   lastSeenAt?: number;
   activeTerminalCount?: number;
+  activeTerminals?: WebRemoteControlConnectedTerminal[];
 }
 
 /** 本机见过的在线设备展示信息；name / platform 至少一项非空。 */

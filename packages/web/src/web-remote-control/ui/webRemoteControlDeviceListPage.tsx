@@ -93,6 +93,9 @@ const copyByLocale = {
     dashboard: "VibePRX 控制台",
     downloadApp: "下载桌面版",
     actionFailed: "操作失败，请稍后重试。",
+    controllingBy: (label: string) => `控制中：${label}`,
+    kickTerminal: "断开",
+    kickConfirmTitle: "断开远程设备？",
   },
   "en-US": {
     title: "Choose a computer",
@@ -133,6 +136,9 @@ const copyByLocale = {
     dashboard: "VibePRX Dashboard",
     downloadApp: "Get desktop app",
     actionFailed: "Action failed. Please try again.",
+    controllingBy: (label: string) => `Active: ${label}`,
+    kickTerminal: "Disconnect",
+    kickConfirmTitle: "Disconnect remote device?",
   },
   "vi-VN": {
     title: "Chọn máy tính",
@@ -173,6 +179,9 @@ const copyByLocale = {
     dashboard: "Bảng điều khiển",
     downloadApp: "Tải PRX Code",
     actionFailed: "Thao tác thất bại, vui lòng thử lại.",
+    controllingBy: (label: string) => `Đang điều khiển: ${label}`,
+    kickTerminal: "Ngắt",
+    kickConfirmTitle: "Ngắt thiết bị đang điều khiển?",
   },
 };
 
@@ -251,6 +260,7 @@ interface WebRemoteControlDeviceListPageProps {
   onRenameDevice?: (sids: string[], name: string) => Promise<boolean>;
   onDeleteDevice?: (sids: string[]) => Promise<boolean>;
   onPruneOffline?: () => Promise<number | null>;
+  onKickTerminal?: (deviceSid: string, terminalSid: string) => Promise<boolean>;
   now?: () => number;
 }
 
@@ -300,11 +310,16 @@ function describeDevice(
   const single = device.onlineConnections.length === 1 ? device.onlineConnections[0] : undefined;
   const version = single?.meta.version?.trim();
   const activeCount = device.activeTerminalCount ?? 0;
+  const controllerTerm = device.activeTerminals?.find((t) => t.is_controller);
   const parts = online
     ? [
         platform,
         version ? `PRX Code ${version}` : undefined,
-        activeCount > 0 ? copy.activeSessions(activeCount) : undefined,
+        controllerTerm
+          ? copy.controllingBy(controllerTerm.label)
+          : activeCount > 0
+            ? copy.activeSessions(activeCount)
+            : undefined,
       ]
     : [
         platform,
@@ -331,6 +346,8 @@ function DeviceSection({
   onOpen,
   onRequestRename,
   onRequestDelete,
+  onKickTerminal,
+  busyKickSid,
 }: {
   label: string;
   devices: WebRemoteControlDeviceGroup[];
@@ -344,6 +361,8 @@ function DeviceSection({
   onOpen(device: WebRemoteControlDeviceGroup): void;
   onRequestRename(device: WebRemoteControlDeviceGroup): void;
   onRequestDelete(device: WebRemoteControlDeviceGroup): void;
+  onKickTerminal?: (deviceSid: string, terminalSid: string) => void;
+  busyKickSid?: string | null;
 }) {
   if (devices.length === 0) return null;
   const nameCounts = new Map<string, number>();
@@ -361,11 +380,13 @@ function DeviceSection({
           const multiple = device.onlineConnections.length > 1;
           const hasSids = groupSids(device).length > 0;
           const showActions = hasSids && (canRename || (!online && canDelete));
+          const activeTerms = online && device.activeTerminals ? device.activeTerminals : [];
           return (
             <li
               key={device.deviceMid}
-              className={["flex items-stretch", index > 0 ? "border-t border-border" : ""].join(" ")}
+              className={index > 0 ? "border-t border-border" : ""}
             >
+              <div className="flex items-stretch">
               <WebRemoteControlDeviceRow
                 first
                 disabled={!online || !selectable}
@@ -419,6 +440,36 @@ function DeviceSection({
                     </button>
                   ) : null}
                 </div>
+              ) : null}
+              </div>
+              {activeTerms.length > 0 && onKickTerminal ? (
+                <ul className="border-t border-border/60 bg-surface/40 px-4 py-1.5">
+                  {activeTerms.map((term) => (
+                    <li
+                      key={`${term.device_sid}:${term.terminal_sid}`}
+                      className="flex items-center justify-between gap-2 py-1 text-[11.5px] text-foreground-subtle"
+                    >
+                      <span className="flex min-w-0 items-center gap-1.5 truncate">
+                        <span
+                          aria-hidden="true"
+                          className={[
+                            "size-1.5 shrink-0 rounded-full",
+                            term.is_controller ? "bg-amber-500" : "bg-foreground-subtlest/60",
+                          ].join(" ")}
+                        />
+                        <span className="truncate">{term.label}</span>
+                      </span>
+                      <button
+                        type="button"
+                        disabled={busyKickSid === term.terminal_sid}
+                        onClick={() => onKickTerminal(term.device_sid, term.terminal_sid)}
+                        className="shrink-0 cursor-pointer rounded-md px-2 py-0.5 text-[11px] font-medium text-foreground-subtlest transition hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+                      >
+                        {copy.kickTerminal}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               ) : null}
             </li>
           );
@@ -517,6 +568,7 @@ export function WebRemoteControlDeviceListPage({
   onRenameDevice,
   onDeleteDevice,
   onPruneOffline,
+  onKickTerminal,
   now = () => Date.now(),
 }: WebRemoteControlDeviceListPageProps) {
   const copy = copyByLocale[locale];
@@ -526,6 +578,7 @@ export function WebRemoteControlDeviceListPage({
   const [renameValue, setRenameValue] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<WebRemoteControlDeviceGroup | null>(null);
   const [busyAction, setBusyAction] = useState(false);
+  const [busyKickSid, setBusyKickSid] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [netOnline, setNetOnline] = useState(
     () => (typeof navigator === "undefined" ? true : navigator.onLine),
@@ -644,6 +697,16 @@ export function WebRemoteControlDeviceListPage({
     const count = await onPruneOffline();
     setBusyAction(false);
     if (count !== null) onRefresh();
+    else setActionError(copy.actionFailed);
+  };
+
+  const handleKickTerminal = async (deviceSid: string, terminalSid: string) => {
+    if (!onKickTerminal || busyKickSid) return;
+    setBusyKickSid(terminalSid);
+    setActionError(null);
+    const ok = await onKickTerminal(deviceSid, terminalSid);
+    setBusyKickSid(null);
+    if (ok) onRefresh();
     else setActionError(copy.actionFailed);
   };
 
@@ -788,6 +851,8 @@ export function WebRemoteControlDeviceListPage({
                   setActionError(null);
                   setDeleteTarget(dev);
                 }}
+                onKickTerminal={onKickTerminal ? (dSid, tSid) => void handleKickTerminal(dSid, tSid) : undefined}
+                busyKickSid={busyKickSid}
               />
               <DeviceSection
                 label={copy.offline}

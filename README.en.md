@@ -1,7 +1,9 @@
-# ZCode
+# PRX Code
+
+> **PRX Code** is the VibePRX desktop, web, and terminal coding client, built from the open-source [ZCode v4.0.0](https://github.com/zai-org/ZCode) (Apache-2.0). See [PRX-CODE-NOTICE.md](PRX-CODE-NOTICE.md) and [LICENSE](LICENSE).
 
 <div align="center">
-  <img src="public/logo/icons/1024x1024.png" alt="ZCode" width="128" height="128" />
+  <img src="public/logo/icons/1024x1024.png" alt="PRX Code" width="128" height="128" />
 </div>
 <p align="center">
   <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=47ag983c-8fcb-4d6d-814b-5395193a712c&amp;qr_code=true">Feishu community</a> ·

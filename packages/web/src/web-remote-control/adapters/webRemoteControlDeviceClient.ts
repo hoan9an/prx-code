@@ -15,9 +15,18 @@ function buildAuthHeaders(jwt: string, hasJsonBody = false): Record<string, stri
   return headers;
 }
 
+import type { WebRemoteControlRemoteTerminalInfo } from "#src/web-remote-control/contracts/transport.js";
+
+export type WebRemoteControlRelayDeviceWithTerminals = WebRemoteControlRelayV2Device & {
+  active_terminals?: WebRemoteControlRemoteTerminalInfo[];
+};
+
 /** Device list snapshot; never caches JWT, device metadata, or error bodies. */
 export function createWebRemoteControlDeviceClient(origin: string, fetcher = fetch) {
-  return async (jwt: string, signal: AbortSignal): Promise<WebRemoteControlRelayV2Device[]> => {
+  return async (
+    jwt: string,
+    signal: AbortSignal,
+  ): Promise<WebRemoteControlRelayDeviceWithTerminals[]> => {
     try {
       return await withWebRemoteControlHttpSignal(signal, async (requestSignal) => {
         const response = await fetcher(
@@ -33,10 +42,23 @@ export function createWebRemoteControlDeviceClient(origin: string, fetcher = fet
         );
         if (response.status === 401) throw new WebRemoteControlV2ConnectionError("auth-required");
         if (!response.ok) throw new WebRemoteControlV2ConnectionError("relay-unavailable");
-        const result = parseWebRemoteControlRelayV2HttpResponse("list", await response.json());
+        const rawJson = (await response.json()) as { data?: Array<{ device_sid?: string; active_terminals?: WebRemoteControlRemoteTerminalInfo[] }> };
+        const result = parseWebRemoteControlRelayV2HttpResponse("list", rawJson);
         if (!result || result.code !== 0 || !result.data)
           throw new WebRemoteControlV2ConnectionError("relay-unavailable");
-        return result.data;
+        // Strict schema parsing strips unknown properties; re-attach active_terminals for UI display.
+        const terminalsBySid = new Map<string, WebRemoteControlRemoteTerminalInfo[]>();
+        if (Array.isArray(rawJson?.data)) {
+          for (const item of rawJson.data) {
+            if (item?.device_sid && Array.isArray(item.active_terminals)) {
+              terminalsBySid.set(item.device_sid, item.active_terminals);
+            }
+          }
+        }
+        return result.data.map((dev) => {
+          const active_terminals = terminalsBySid.get(dev.device_sid);
+          return active_terminals ? { ...dev, active_terminals } : dev;
+        });
       });
     } catch (error) {
       if (error instanceof WebRemoteControlV2ConnectionError) throw error;
@@ -111,5 +133,28 @@ export async function pruneOfflineWebRemoteControlDevices(
     return body?.code === 0 ? Number(body.data?.deleted ?? 0) : null;
   } catch {
     return null;
+  }
+}
+
+export async function kickWebRemoteControlTerminal(
+  origin: string,
+  jwt: string,
+  deviceSid: string,
+  terminalSid: string,
+  fetcher = fetch,
+): Promise<boolean> {
+  try {
+    const response = await fetcher(new URL("/api/v1/remote/device/kick-terminal", origin), {
+      method: "POST",
+      headers: buildAuthHeaders(jwt, true),
+      credentials: "include",
+      body: JSON.stringify({ device_sid: deviceSid, terminal_sid: terminalSid }),
+      redirect: "error",
+    });
+    if (!response.ok) return false;
+    const body = (await response.json()) as { code?: number };
+    return body?.code === 0;
+  } catch {
+    return false;
   }
 }

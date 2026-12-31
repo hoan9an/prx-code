@@ -1,7 +1,6 @@
 import { isWebRemoteControlThemeSeed, type WebRemoteControlThemeSeed } from "@zcode/shared";
 
-export const WEB_REMOTE_CONTROL_DEFAULT_THEME =
-  "prx-obsidian-gold" as WebRemoteControlThemeSeed;
+export const WEB_REMOTE_CONTROL_DEFAULT_THEME: WebRemoteControlThemeSeed = "prx-obsidian-gold";
 
 function normalizeWebRemoteControlThemeSeed(
   theme: WebRemoteControlThemeSeed,

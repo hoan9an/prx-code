@@ -47,6 +47,69 @@ export function webSocketDataByteLength(data: unknown): number {
   return new TextEncoder().encode(String(data)).byteLength;
 }
 
+export interface MultiTerminalInfo {
+  terminal_sid: string;
+  label: string;
+  platform?: string;
+  browser?: string;
+  kind?: string;
+  is_controller?: boolean;
+  connected_at?: number;
+  last_active_at?: number;
+}
+
+export type MultiTerminalRelayMessage =
+  | {
+      type: "standby";
+      device_sid: string;
+      terminal_sid?: string;
+      reason: "occupied" | "taken_over" | "available";
+      active_controller: MultiTerminalInfo | null;
+      terminals: MultiTerminalInfo[];
+      server_ts?: number;
+    }
+  | {
+      type: "terminals_update";
+      device_sid: string;
+      controller: MultiTerminalInfo | null;
+      terminals: MultiTerminalInfo[];
+      server_ts?: number;
+    };
+
+export function parseMultiTerminalRelayRaw(raw: unknown): MultiTerminalRelayMessage | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const rec = raw as Record<string, unknown>;
+  if (rec.type === "standby" && typeof rec.device_sid === "string") {
+    const reason =
+      rec.reason === "taken_over" || rec.reason === "available" ? rec.reason : "occupied";
+    return {
+      type: "standby",
+      device_sid: rec.device_sid,
+      terminal_sid: typeof rec.terminal_sid === "string" ? rec.terminal_sid : undefined,
+      reason,
+      active_controller:
+        rec.active_controller && typeof rec.active_controller === "object"
+          ? (rec.active_controller as MultiTerminalInfo)
+          : null,
+      terminals: Array.isArray(rec.terminals) ? (rec.terminals as MultiTerminalInfo[]) : [],
+      server_ts: typeof rec.server_ts === "number" ? rec.server_ts : undefined,
+    };
+  }
+  if (rec.type === "terminals_update" && typeof rec.device_sid === "string") {
+    return {
+      type: "terminals_update",
+      device_sid: rec.device_sid,
+      controller:
+        rec.controller && typeof rec.controller === "object"
+          ? (rec.controller as MultiTerminalInfo)
+          : null,
+      terminals: Array.isArray(rec.terminals) ? (rec.terminals as MultiTerminalInfo[]) : [],
+      server_ts: typeof rec.server_ts === "number" ? rec.server_ts : undefined,
+    };
+  }
+  return null;
+}
+
 export async function parseRelayMessage(
   data: unknown,
 ): Promise<WebRemoteControlRelayV2IncomingMessage | null> {

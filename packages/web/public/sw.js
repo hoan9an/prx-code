@@ -1,7 +1,7 @@
 // Lightweight Service Worker scoped strictly to /remote/.
 // Caches immutable hashed assets and PWA icons for instant mobile startup
 // while never intercepting API, WebSocket, auth, or cross-origin requests.
-const CACHE_NAME = "prx-remote-shell-v4";
+const CACHE_NAME = "prx-remote-shell-v5";
 const ASSET_PREFIX = "/remote/v4/assets/";
 const SHELL_ICONS = [
   "/remote/v4/manifest.webmanifest",

@@ -1,10 +1,36 @@
 import type { WebRemoteControlAppPayload, WebRemoteControlFailure } from "@zcode/shared";
 
+export interface WebRemoteControlRemoteTerminalInfo {
+  terminal_sid: string;
+  label: string;
+  platform?: string;
+  browser?: string;
+  kind?: string;
+  is_controller?: boolean;
+  connected_at?: number;
+  last_active_at?: number;
+}
+
+export interface WebRemoteControlClientInfo {
+  label?: string;
+  browser?: string;
+  os?: string;
+  kind?: "mobile" | "tablet" | "desktop" | "app";
+}
+
+export interface WebRemoteControlStandbyInfo {
+  deviceSid: string;
+  reason: "occupied" | "taken_over" | "available";
+  activeController: WebRemoteControlRemoteTerminalInfo | null;
+  terminals: WebRemoteControlRemoteTerminalInfo[];
+}
+
 export type WebRemoteControlTerminalTransportState =
   | "idle"
   | "connecting"
   | "authenticating"
   | "waiting"
+  | "standby"
   | "paired"
   | "reconnecting"
   | "suspended"
@@ -80,6 +106,8 @@ export interface WebRemoteControlTerminalTransportOptions {
   getToken(signal: AbortSignal): Promise<string>;
   deviceMid?: string;
   appVersion?: string;
+  clientInstanceId?: string;
+  clientInfo?: WebRemoteControlClientInfo;
   WebSocketCtor?: typeof globalThis.WebSocket;
   heartbeatIntervalMs?: number;
   heartbeatJitterMs?: number;
@@ -91,6 +119,11 @@ export interface WebRemoteControlTerminalTransportOptions {
   onRawTransportPayload?(payload: unknown): boolean;
   onRawTransportFault?(reasonCode: string): void;
   onStateChange(state: WebRemoteControlTerminalTransportState): void;
+  onStandbyChange?(standby: WebRemoteControlStandbyInfo | null): void;
+  onTerminalsUpdate?(
+    terminals: WebRemoteControlRemoteTerminalInfo[],
+    controller: WebRemoteControlRemoteTerminalInfo | null,
+  ): void;
   onFailure(failure: WebRemoteControlFailure): void;
   onError(error: Error): void;
   onDiagnostic?(diagnostic: WebRemoteControlTerminalTransportDiagnostic): void;

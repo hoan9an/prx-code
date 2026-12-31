@@ -72,9 +72,14 @@ export function createModelRequestAttributionHeaders(
     ...(isVibePrx
       ? {
           [PRX_CODE_CLIENT_HEADER]: PRX_CODE_CLIENT_VALUE,
-          // Opt into stateful delta sessions when x-session-id is present to
-          // eliminate stateless_auto_stateful rescue round-trips on VibePRX.
-          ...(sessionHeaderValue ? { [PRX_SESSION_MODE_HEADER]: "stateful" } : {}),
+          // Opt into stateful delta sessions and align session affinity when
+          // x-session-id is present to avoid stateless rescue round-trips on VibePRX.
+          ...(sessionHeaderValue
+            ? {
+                [PRX_SESSION_MODE_HEADER]: "stateful",
+                "x-session-affinity": sessionHeaderValue,
+              }
+            : {}),
         }
       : {}),
   };

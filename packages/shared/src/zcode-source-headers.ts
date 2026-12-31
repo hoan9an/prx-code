@@ -1,5 +1,5 @@
 export const ZCODE_SOURCE_HEADERS = {
-  "User-Agent": "PRX-Code/0.4.1",
+  "User-Agent": "PRX-Code/4.2.2",
   "HTTP-Referer": "https://vibeprx.com",
   "X-Title": "PRX Code@electron",
 } as const;
@@ -43,7 +43,7 @@ export function buildZCodeSourceHeadersFromContext(
   return {
     ...ZCODE_SOURCE_HEADERS,
     "HTTP-Referer": endpointOrigin,
-    "User-Agent": `PRX-Code/${appVersion ?? "0.4.1"}`,
+    "User-Agent": `PRX-Code/${appVersion ?? "4.2.2"}`,
     ...(appVersion ? { "X-ZCode-App-Version": appVersion } : {}),
     "X-Title": `PRX Code@${sourceTitle}`,
     ...(platform && arch ? { "X-Platform": `${platform}-${arch}` } : {}),

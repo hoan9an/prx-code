@@ -28,7 +28,9 @@ import type { WebRemoteControlActionPayload } from "#src/web-remote-relay/index.
 export const WEB_REMOTE_CONTROL_WORKSPACE_RECONNECT_TIMEOUT_MS = 120_000;
 export const WEB_REMOTE_CONTROL_OUTBOUND_PAYLOAD_BUFFER_TIMEOUT_MS = 5_000;
 
-export type WebRemoteControlThemeSeed = "light" | "dark" | "zai-light" | "zai-dark" | "system";
+import { isThemeId, type Theme } from "./theme.js";
+
+export type WebRemoteControlThemeSeed = Theme;
 
 export interface WebRemoteControlContext {
   workspacePath: string;
@@ -131,7 +133,6 @@ function readNonEmptySearchParam(params: URLSearchParams, name: string): string 
   return value ? value : undefined;
 }
 
-import { isThemeId, type Theme } from "./theme.js";
 export function isWebRemoteControlThemeSeed(value: unknown): value is WebRemoteControlThemeSeed {
   return isThemeId(value as Theme);
 }

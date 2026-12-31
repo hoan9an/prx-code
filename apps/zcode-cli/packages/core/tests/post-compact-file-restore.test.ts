@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { ReadTextOutput } from "@zcode/contracts";
 import type { RuntimeMessageEntry } from "../src/agent/message-history.js";
@@ -10,7 +11,7 @@ import { READ_FILE_UNCHANGED_STUB } from "../src/tool/handlers/read-text.js";
 import { createReadFileStatePathKey } from "../src/tool/read-file-state.js";
 import type { ReadFileStateEntry, ReadFileStateMap } from "../src/tool/types.js";
 
-const root = "/tmp/zcode-post-compact-file-restore";
+const root = resolve("/tmp/zcode-post-compact-file-restore");
 
 describe("post-compact file restore", () => {
   it("re-reads Read, Write and Edit records and skips other writers and excluded paths", async () => {
@@ -255,9 +256,9 @@ describe("post-compact file restore", () => {
     });
 
     const text = restore.entries.map(attachmentText).join("\n");
-    expect(text).toContain(first);
-    expect(text).not.toContain(dropped);
-    expect(text).toContain(small);
+    expect(text).toContain(JSON.stringify(first));
+    expect(text).not.toContain(JSON.stringify(dropped));
+    expect(text).toContain(JSON.stringify(small));
     expect(restore.readFileStateEntries.map((restored) => restored.path)).toEqual([first, small]);
   });
 

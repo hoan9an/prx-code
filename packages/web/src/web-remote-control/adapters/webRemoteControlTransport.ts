@@ -1,4 +1,5 @@
 import type {
+  WebRemoteControlStandbyInfo,
   WebRemoteControlTerminalTransportState,
   WebRemoteControlTerminalTransportDiagnostic,
   WebRemoteControlTerminalTransportDiagnosticInput,
@@ -6,7 +7,9 @@ import type {
 } from "#src/web-remote-control/contracts/transport.js";
 import {
   webSocketDataByteLength,
+  parseMultiTerminalRelayRaw,
   parseRelayMessage,
+  readWebSocketData,
   createFailure,
   isRawTransportCandidate,
   summarizeRelayMessageForTrace,
@@ -66,6 +69,7 @@ export class WebRemoteControlTerminalTransport {
   private desktopOfflineFailureTimer?: ReturnType<typeof setTimeout>;
   private readonly traceRelayMessages = import.meta.env.DEV;
   private readonly payloadSerializer = new WebRemoteControlRelayPayloadSerializer();
+  private standbyInfo: WebRemoteControlStandbyInfo | null = null;
 
   constructor(private readonly options: WebRemoteControlTerminalTransportOptions) {
     this.WebSocketCtor = options.WebSocketCtor ?? globalThis.WebSocket;
@@ -128,13 +132,18 @@ export class WebRemoteControlTerminalTransport {
           ...(negotiatedExtensions ? { extensions: negotiatedExtensions } : {}),
         });
         this.setState("authenticating");
-        this.send({
+        this.sendRawJson({
           type: "auth_init",
           device_sid: this.options.deviceSid,
+          supports_multi_terminal: true,
+          ...(this.options.clientInstanceId
+            ? { client_instance_id: this.options.clientInstanceId }
+            : {}),
+          ...(this.options.clientInfo ? { client_info: this.options.clientInfo } : {}),
           meta: {
             platform: "web",
             version: this.options.appVersion ?? "web",
-            name: "mobile-browser",
+            name: this.options.clientInfo?.label || "mobile-browser",
           },
           client_ts: Math.floor(Date.now() / 1000),
         });
@@ -268,8 +277,33 @@ export class WebRemoteControlTerminalTransport {
     await this.waitForPaired(timeoutMs);
   }
 
+  takeover(): boolean {
+    if (this.intentionallyClosed || this.socket?.readyState !== this.WebSocketCtor.OPEN) {
+      return false;
+    }
+    this.standbyInfo = null;
+    this.options.onStandbyChange?.(null);
+    return this.sendRawJson({
+      type: "takeover",
+      client_ts: Math.floor(Date.now() / 1000),
+    });
+  }
+
+  private sendRawJson(payload: Record<string, unknown>): boolean {
+    if (this.socket?.readyState !== this.WebSocketCtor.OPEN) return false;
+    const serialized = JSON.stringify(payload);
+    if (
+      new TextEncoder().encode(serialized).byteLength >
+      WEB_REMOTE_CONTROL_RPC_TRANSPORT_LIMITS.maxPhysicalFrameBytes
+    ) {
+      return false;
+    }
+    this.socket.send(serialized);
+    return true;
+  }
+
   recoverInBackground(): void {
-    if (this.intentionallyClosed || this.state === "paired" || this.state === "kicked") {
+    if (this.intentionallyClosed || this.state === "paired" || this.state === "kicked" || this.state === "standby") {
       return;
     }
     // Bugfix: 手机端长时间后台恢复可能超过 recoverConnection 的单次等待窗口。
@@ -299,7 +333,52 @@ export class WebRemoteControlTerminalTransport {
       this.options.onRawTransportFault?.("remote.rpcFrame.envelopeTooLarge");
       return;
     }
-    const message = await parseRelayMessage(data);
+    const rawText = await readWebSocketData(data);
+    if (rawText === null || socket !== this.socket || this.intentionallyClosed) {
+      return;
+    }
+    try {
+      const parsedRaw = JSON.parse(rawText) as unknown;
+      const multi = parseMultiTerminalRelayRaw(parsedRaw);
+      if (multi) {
+        if (multi.type === "standby" && multi.device_sid === this.options.deviceSid) {
+          this.authenticated = true;
+          this.pairedSocket = undefined;
+          clearTimeout(this.handshakeTimer);
+          this.clearWaitingTimer();
+          this.clearReconnectTimer();
+          this.clearDesktopOfflineFailureTimer();
+          this.stopHeartbeat();
+          this.standbyInfo = {
+            deviceSid: multi.device_sid,
+            reason: multi.reason,
+            activeController: multi.active_controller,
+            terminals: multi.terminals,
+          };
+          this.setState("standby");
+          this.options.onStandbyChange?.(this.standbyInfo);
+          this.options.onTerminalsUpdate?.(multi.terminals, multi.active_controller);
+          return;
+        }
+        if (multi.type === "terminals_update" && multi.device_sid === this.options.deviceSid) {
+          this.options.onTerminalsUpdate?.(multi.terminals, multi.controller);
+          if (this.state === "standby" && this.standbyInfo) {
+            const nextStandby: WebRemoteControlStandbyInfo = {
+              deviceSid: multi.device_sid,
+              reason: multi.controller ? this.standbyInfo.reason : "available",
+              activeController: multi.controller,
+              terminals: multi.terminals,
+            };
+            this.standbyInfo = nextStandby;
+            this.options.onStandbyChange?.(nextStandby);
+          }
+          return;
+        }
+      }
+    } catch {
+      return;
+    }
+    const message = await parseRelayMessage(rawText);
     if (!message || socket !== this.socket || this.intentionallyClosed) {
       return;
     }
@@ -319,6 +398,9 @@ export class WebRemoteControlTerminalTransport {
         if (this.state === "suspended") {
           // 后台 waiting 只撤销 raw 帧许可；迟到 matched 不复活页面或心跳，回前台由探测重新确认。
           if (message.pair_status === "waiting") this.pairedSocket = undefined;
+          return;
+        }
+        if (this.state === "standby" && message.pair_status === "waiting") {
           return;
         }
         this.applyPairStatus(message.pair_status);
@@ -371,6 +453,10 @@ export class WebRemoteControlTerminalTransport {
       return;
     }
     if (status === "matched") {
+      if (this.standbyInfo) {
+        this.standbyInfo = null;
+        this.options.onStandbyChange?.(null);
+      }
       const previousPairedGeneration = this.lastPairedSocketGeneration;
       const sendReadyKind =
         previousPairedGeneration === 0
