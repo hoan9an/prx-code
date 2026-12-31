@@ -39,13 +39,19 @@ export function extractPrebuiltArchive({ archivePath, archiveExt, extractDir, cw
   mkdirSync(extractDir, { recursive: true });
   if (archiveExt === "zip") {
     if (process.platform === "win32") {
+      // Avoid Expand-Archive: under GitHub Actions (pwsh parent), PSModulePath can
+      // leak PowerShell 7's Archive module into powershell.exe (5.1/.NET Fx), which
+      // fails calling the 3-arg ExtractToDirectory overload. ZipFile's 2-arg call
+      // works on both .NET Framework and .NET Core into a fresh extractDir.
+      const escapedArchive = archivePath.replaceAll("'", "''");
+      const escapedExtract = extractDir.replaceAll("'", "''");
       runCommand("powershell.exe", [
         "-NoProfile",
         "-NonInteractive",
         "-ExecutionPolicy",
         "Bypass",
         "-Command",
-        `Expand-Archive -LiteralPath '${archivePath.replaceAll("'", "''")}' -DestinationPath '${extractDir.replaceAll("'", "''")}' -Force`,
+        `Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory('${escapedArchive}', '${escapedExtract}')`,
       ]);
       return;
     }
