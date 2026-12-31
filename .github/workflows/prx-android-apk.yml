@@ -26,6 +26,9 @@ jobs:
           # Deprecated "tools" package was removed from sdkmanager; install only platform-tools.
           packages: "platform-tools"
 
+      - name: Verify version sync
+        run: node scripts/check-version-sync.mjs
+
       - name: Resolve version
         id: ver
         shell: bash

@@ -27,6 +27,16 @@ const checks = [
     re: /appVersion\s*\?\?\s*"([^"]+)"/,
     label: "buildZCodeSourceHeadersFromContext fallback",
   },
+  {
+    file: "packages/android/app/build.gradle.kts",
+    re: /versionName\s*=\s*"([^"]+)"/,
+    label: "Android versionName",
+  },
+  {
+    file: "packages/ios/project.yml",
+    re: /MARKETING_VERSION:\s*"([^"]+)"/,
+    label: "iOS MARKETING_VERSION",
+  },
 ];
 
 const errors = [];

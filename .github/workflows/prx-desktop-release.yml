@@ -121,3 +121,4 @@ jobs:
             packages/desktop/dist/*.rpm
             packages/desktop/dist/*.yml
             packages/desktop/dist/SHA256SUMS.txt
+          if-no-files-found: error
