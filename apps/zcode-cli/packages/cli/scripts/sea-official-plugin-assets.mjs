@@ -217,9 +217,9 @@ export const officialSeaPlugins = [
     name: "zcode-guide",
     packageName: "@zcode/zcode-guide-plugin",
     requiresRuntime: false,
-    requiredSeedPaths: ["skills/zcode-configuration-guide/SKILL.md"],
+    requiredSeedPaths: ["skills/prx-configuration-guide/SKILL.md"],
     rootPath: join("packages", "zcode-guide-plugin"),
-    version: "0.3.0",
+    version: "0.3.1",
   },
   {
     // skill + start.sh 模板 + 零依赖的 zcode-site CLI，加上 Sites 面板（dist/ 下的 MCP server 与页面，
@@ -236,8 +236,8 @@ export const officialSeaPlugins = [
       "skills/site-deploy/SKILL.md",
     ],
     rootPath: join("packages", "zcode-site-plugin"),
-    // package/manifest 已升到 0.5.1；SEA 仍用旧版本会使打包校验失败并沿用旧缓存身份。
-    version: "0.5.1",
+    // 与 package/manifest/official-plugin-definitions 同步升到 0.5.2（默认关闭 + 文案去品牌化）。
+    version: "0.5.2",
   },
   {
     // design：纯内容型（技能 + 设计资源 + SessionStart hook），requiresRuntime:false。

@@ -37,16 +37,43 @@ export function formatCanonicalPluginName(name: string, locale: string): string 
     .join(" ");
 }
 
+const OFFICIAL_PLUGIN_FALLBACK_DISPLAY_NAMES: Readonly<
+  Record<string, { displayName: string; displayNameI18n?: Record<string, string> }>
+> = {
+  "zcode-guide@zcode-plugins-official": {
+    displayName: "PRX Guide",
+    displayNameI18n: { "zh-CN": "PRX 使用指南", "vi-VN": "Hướng dẫn PRX Code" },
+  },
+  "zcode-site@zcode-plugins-official": {
+    displayName: "PRX Sites",
+    displayNameI18n: { "zh-CN": "PRX Sites", "vi-VN": "PRX Sites" },
+  },
+};
+
 /**
- * 用户可见插件名称只信任与完整 Plugin ID 关联的 listing；缺失时才回退到 canonical slug。
- * 不按裸 manifest name 猜测官方产品名，避免同名 marketplace 插件互相覆盖。
+ * 用户可见插件名称只信任与完整 Plugin ID 关联的 listing；缺失时仅对已知内置官方 ID
+ * 使用 PRX 兜底名，其余才回退到 canonical slug，避免同名 marketplace 插件互相覆盖。
  */
 export function resolvePluginDisplayName(
-  plugin: { name: string; listing?: ZCodePluginStoreListing },
+  plugin: { id?: string; name: string; listing?: ZCodePluginStoreListing },
   locale: string,
 ): string {
-  return (
-    resolveLocalizedText(locale, plugin.listing?.displayName, plugin.listing?.displayNameI18n) ??
-    formatCanonicalPluginName(plugin.name, locale)
+  const fromListing = resolveLocalizedText(
+    locale,
+    plugin.listing?.displayName,
+    plugin.listing?.displayNameI18n,
   );
+  if (fromListing) return fromListing;
+  const officialFallback = plugin.id
+    ? OFFICIAL_PLUGIN_FALLBACK_DISPLAY_NAMES[plugin.id]
+    : undefined;
+  if (officialFallback) {
+    const resolved = resolveLocalizedText(
+      locale,
+      officialFallback.displayName,
+      officialFallback.displayNameI18n,
+    );
+    if (resolved) return resolved;
+  }
+  return formatCanonicalPluginName(plugin.name, locale);
 }

@@ -1,5 +1,5 @@
 ---
-description: Show ZCode Sites usage and plan limits.
+description: Show PRX Sites usage and plan limits.
 skills: site-deploy
 ---
 

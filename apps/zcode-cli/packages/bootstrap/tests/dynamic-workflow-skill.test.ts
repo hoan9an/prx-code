@@ -611,7 +611,7 @@ describe("gray release gate names stay pinned to the real bundled assets", () =>
       const names = skills.map((skill) => skill.name);
       expect(names).not.toContain(SKILL_NAME);
       // 反向断言：门只剔一个 SKILL.md，其他根没有被连坐。
-      expect(names).toContain("zcode-configuration-guide");
+      expect(names).toContain("prx-configuration-guide");
       expect(names.length).toBeGreaterThan(1);
     });
   });

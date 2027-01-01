@@ -797,7 +797,7 @@ test("allows skill-only official plugins when SEA runtime assets are required", 
     await writeTestFile(root, "packages/zcode-guide-plugin/.zcode-plugin/plugin.json", "{}");
     await writeTestFile(
       root,
-      "packages/zcode-guide-plugin/skills/zcode-configuration-guide/SKILL.md",
+      "packages/zcode-guide-plugin/skills/prx-configuration-guide/SKILL.md",
       "",
     );
     await writeTestFile(root, "packages/zcode-site-plugin/.zcode-plugin/plugin.json", "{}");

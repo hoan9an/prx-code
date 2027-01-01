@@ -110,7 +110,7 @@ export const OFFICIAL_CUA_REQUIRED_SEED_PATHS = [
 // （命令编进 CLI，技能进 packages/bundled-skills，见 docs/dynamic-workflow/authoring.md），
 // 这里钉住的是配置指南技能正文。
 export const OFFICIAL_ZCODE_GUIDE_REQUIRED_SEED_PATHS = [
-  "skills/zcode-configuration-guide/SKILL.md",
+  "skills/prx-configuration-guide/SKILL.md",
 ] as const;
 
 // design 是纯内容型插件（技能 + 设计资源 + SessionStart hook，无 MCP），技能正文按需读取 references/
@@ -401,7 +401,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
   },
   {
     // 纯内容型插件（只有 commands + skills，无 MCP / 无系统依赖），默认启用，
-    // 让用户/agent 开箱即用地拿到 ZCode 配置指南、自诊断技能与 dynamic workflow 编写指南。
+    // 让用户/agent 开箱即用地拿到 PRX Code 配置指南与自诊断技能。
     defaultEnabled: true,
     listing: {
       author: ZAI_AUTHOR,
@@ -429,7 +429,8 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       "../../zcode-guide-plugin",
       "../../../zcode-guide-plugin",
     ],
-    version: "0.3.0",
+    // 0.3.1：skill 重命名为 prx-configuration-guide 并刷新插件描述，换新缓存目录覆盖老用户 0.3.0。
+    version: "0.3.1",
   },
   {
     // 设计工作流（HTML 设计稿、交互原型、HTML 演示稿）。纯内容型，默认关闭；用户可启用、可停用、不可卸载。
@@ -498,13 +499,10 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     version: "0.6.6",
   },
   {
-    // ZCode Sites（技术方案 4）：Skill 指导 Agent 把项目改造并打包成 runner 可直接运行的产物包，
-    // 再用 skills/site-deploy/scripts/zcode-site.mjs（CLI，随 skill 目录分发）上传发布；commands/ 是 /site-* 斜杠命令。
-    // 0.4.0 起自带 Sites 面板（UI plugin）：MCP server 与面板页面构建进 dist/，只给面板用，模型看不到
-    // （docs/site/sites-panel.md）。默认开启，用户不必先去设置里打开就能让 Agent 部署站点。
+    // PRX Sites（技术方案 4）：VibePRX 不托管上游 Sites 云端后端（需要 zcode_official 凭证），
+    // 因此默认关闭；仅保留在插件商店供需要自建/测试时显式启用。
     componentTypes: ["ui"],
     name: "zcode-site",
-    defaultEnabled: true,
     listing: {
       author: ZAI_AUTHOR,
       category: "productivity",
@@ -540,8 +538,8 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       "dist/server.mjs",
       "dist/ui/panel.html",
     ],
-    // 与 package/manifest 和 SEA 的 0.5.1 对齐，避免继续使用旧版本缓存身份。
-    version: "0.5.1",
+    // 0.5.2：默认关闭并完成 PRX Sites 文案去品牌化，与 package/manifest 和 SEA 同步。
+    version: "0.5.2",
   },
 ];
 

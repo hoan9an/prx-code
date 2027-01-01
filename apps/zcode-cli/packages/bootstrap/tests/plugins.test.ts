@@ -71,6 +71,12 @@ it("design 默认关闭，等待用户安装或启用", () => {
   expect(design?.defaultEnabled ?? false).toBe(false);
   expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("design@zcode-plugins-official")).toBe(false);
 });
+it("zcode-site 默认关闭（VibePRX 不托管上游 Sites 云端后端）", () => {
+  const sites = OFFICIAL_PLUGIN_DEFINITIONS.find((definition) => definition.name === "zcode-site");
+  expect(sites).toBeDefined();
+  expect(sites?.defaultEnabled ?? false).toBe(false);
+  expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("zcode-site@zcode-plugins-official")).toBe(false);
+});
 
 const ANDROID_EMULATOR_PLUGIN_ID = "android-emulator@zcode-plugins-official";
 const IOS_SIMULATOR_MCP_ID = "plugin:ios-simulator:ios-simulator";

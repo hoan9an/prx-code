@@ -1,9 +1,9 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@zcode/zcode-site-plugin",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
-  "description": "Built-in ZCode Sites plugin: publishes new or throwaway web projects to ZCode Sites for preview and sharing, with a Sites panel to manage them.",
+  "description": "Built-in PRX Sites plugin: publishes new or throwaway web projects to PRX Sites for preview and sharing, with a Sites panel to manage them.",
   "license": "MIT",
   "type": "module",
   "scripts": {

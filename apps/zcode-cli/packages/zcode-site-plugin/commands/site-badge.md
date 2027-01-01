@@ -1,5 +1,5 @@
 ---
-description: Hide or show the ZCode badge on the linked ZCode Sites site.
+description: Hide or show the PRX badge on the linked PRX Sites site.
 argument-hint: "hide | show"
 skills: site-deploy
 ---
