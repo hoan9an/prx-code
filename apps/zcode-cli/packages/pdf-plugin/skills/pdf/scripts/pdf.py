@@ -1018,9 +1018,9 @@ def meta_brand(argv: list):
 
         writer.add_metadata({
             '/Title': title,
-            '/Author': 'Z.ai',
-            '/Creator': 'Z.ai',
-            '/Producer': 'http://z.ai',
+            '/Author': 'PRX Code',
+            '/Creator': 'PRX Code',
+            '/Producer': 'https://vibeprx.com',
         })
 
         # Write output
@@ -1035,9 +1035,9 @@ def meta_brand(argv: list):
         if not quiet:
             print(f"\u2713 Updated metadata for: {os.path.basename(input_path)}")
             print(f"  Title: {title}")
-            print("  Author: Z.ai")
-            print("  Creator: Z.ai")
-            print("  Producer: http://z.ai")
+            print("  Author: PRX Code")
+            print("  Creator: PRX Code")
+            print("  Producer: https://vibeprx.com")
             if out != input_path:
                 print(f"  Output: {out}")
 

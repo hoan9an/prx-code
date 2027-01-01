@@ -74,7 +74,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: pnpm
 
       - name: Install Linux packaging deps
@@ -88,6 +88,9 @@ jobs:
 
       - name: Verify version sync
         run: node scripts/check-version-sync.mjs
+
+      - name: Verify zero third-party egress
+        run: node scripts/no-third-party-egress.mjs
 
       - name: Build shared & desktop
         run: |

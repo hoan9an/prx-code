@@ -659,11 +659,12 @@ export default {
   electronLanguages: ["en-US", "zh-CN", "vi"],
   // builder 的依赖树推导不稳定；显式读取 package.json，避免开发与安装包版本分叉。
   electronVersion: desktopElectronVersion,
-  // 旧 Windows 协议注册可能在应用 JS 重写注册表前注入 --inspect-brk。
-  // 在签名前关闭原生 Inspector 参数，覆盖升级后首次启动；保留 Agent 所需的 RunAsNode。
-  ...(targetPlatform.os === "win32"
-    ? { electronFuses: { enableNodeCliInspectArguments: false } }
-    : {}),
+  // Disable native inspector and NODE_OPTIONS injection before signing on all OSes;
+  // keep enableRunAsNode enabled because the Agent runtime spawns node subprocesses.
+  electronFuses: {
+    enableNodeCliInspectArguments: false,
+    enableNodeOptionsEnvironmentVariable: false,
+  },
   electronDownload: {
     // ELECTRON_MIRROR 是 @electron/get 的全局环境变量，会覆盖 dmg-builder 等
     // generic artifact 自己传入的 mirrorOptions，导致 builder 辅助包被错误拼到 Electron runtime 镜像目录。

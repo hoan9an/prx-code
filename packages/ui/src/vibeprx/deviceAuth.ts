@@ -2,7 +2,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type { IProviderSettingsService, ProviderSettingsView } from "@zcode/services";
 import { reloadProviderSettingsSnapshot } from "@/lib/providerSettingsSnapshot.js";
 
-export const PRX_CODE_VERSION = "0.5.0";
+export const PRX_CODE_VERSION = "4.2.2";
 export const PRX_CODE_CLIENT_HEADER_VALUE = `prx-code/${PRX_CODE_VERSION}`;
 export const VIBEPRX_API_ORIGIN = "https://api.vibeprx.com";
 export const VIBEPRX_APP_BILLING_URL = "https://app.vibeprx.com/billing";
@@ -99,9 +99,10 @@ export async function startVibePrxDeviceAuthorization(
     throw new Error("invalid_device_response");
   }
   const rawVerifyUrl = data.verification_uri_complete || data.verification_uri;
-  const verifyUrl = isSafeHttpsUrl(rawVerifyUrl)
-    ? rawVerifyUrl
-    : `https://app.vibeprx.com/device?code=${encodeURIComponent(data.user_code)}`;
+  const verifyUrl =
+    isSafeHttpsUrl(rawVerifyUrl) && isVibePrxUrl(rawVerifyUrl)
+      ? rawVerifyUrl
+      : `https://app.vibeprx.com/device?code=${encodeURIComponent(data.user_code)}`;
   return {
     deviceCode: data.device_code,
     userCode: data.user_code,

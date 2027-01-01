@@ -1,6 +1,6 @@
 # PRX Code iOS Remote (SwiftUI)
 
-Native iOS companion wrapper for PRX Code Remote Control (`https://app.vibeprx.com/remote`), matching `packages/android` 1:1.
+Native iOS companion wrapper for PRX Code Remote Control (`https://app.vibeprx.com/remote`).
 
 - Bundle ID: `com.vibeprx.prxcode`
 - URL Scheme: `prxcode://remote`

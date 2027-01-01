@@ -486,14 +486,25 @@ async function confirmLinuxPackageAuthorization(): Promise<boolean> {
   }
 
   const isZh = menuLocale === "zh-CN";
+  const isVi = menuLocale === "vi-VN";
   const options = {
     type: "question" as const,
-    title: isZh ? "可能需要系统授权" : "System authorization may be required",
-    message: isZh ? "更新可能需要管理员权限" : "This update may require administrator permission",
+    title: isZh
+      ? "可能需要系统授权"
+      : isVi
+        ? "Có thể cần quyền hệ thống"
+        : "System authorization may be required",
+    message: isZh
+      ? "更新可能需要管理员权限"
+      : isVi
+        ? "Bản cập nhật có thể cần quyền quản trị viên"
+        : "This update may require administrator permission",
     detail: isZh
       ? "请留意系统授权窗口；如果你从终端启动 PRX Code，请查看启动 PRX Code 的终端。PRX Code 不会读取或保存密码。"
-      : "Watch for a system authorization dialog. If you started PRX Code from a terminal, check that terminal. PRX Code does not read or store your password.",
-    buttons: isZh ? ["继续", "稍后"] : ["Continue", "Later"],
+      : isVi
+        ? "Hãy chú ý hộp thoại cấp quyền của hệ thống; nếu bạn mở PRX Code từ terminal, hãy kiểm tra cửa sổ terminal đó. PRX Code không đọc hoặc lưu mật khẩu của bạn."
+        : "Watch for a system authorization dialog. If you started PRX Code from a terminal, check that terminal. PRX Code does not read or store your password.",
+    buttons: isZh ? ["继续", "稍后"] : isVi ? ["Tiếp tục", "Để sau"] : ["Continue", "Later"],
     defaultId: 0,
     cancelId: 1,
     noLink: true,

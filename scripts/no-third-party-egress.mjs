@@ -31,6 +31,8 @@ const CHECKED_FILES = [
   "apps/zcode-cli/packages/adapters/src/model/runner-debug.ts",
   "apps/zcode-cli/packages/adapters/src/plugins/marketplace.ts",
   "apps/zcode-cli/packages/telemetry/src/bootstrap.ts",
+  "apps/zcode-cli/packages/bootstrap/src/app/official-plugin-definitions.ts",
+  "vitest.config.ts",
   "packages/desktop/scripts/desktop-product-identity.mjs",
 ];
 

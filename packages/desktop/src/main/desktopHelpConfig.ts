@@ -15,6 +15,7 @@ export function createDesktopHelpConfigReader(_options: {
     community_urls: {
       "en-US": "https://vibeprx.com",
       "zh-CN": "https://vibeprx.com",
+      "vi-VN": "https://vibeprx.com",
     },
     feedback_url: "https://app.vibeprx.com/#support",
     feedback_use_external_form: true,

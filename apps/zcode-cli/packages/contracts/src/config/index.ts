@@ -281,7 +281,7 @@ export type UiLocale = SupportedLocale | "auto";
 export type UiThemeMode = "dark" | "light";
 export type UiThemePreference = UiThemeMode | "auto";
 
-export const DEFAULT_MODEL_STREAM_IDLE_TIMEOUT_MS = 600_000;
+export const DEFAULT_MODEL_STREAM_IDLE_TIMEOUT_MS = 180_000;
 
 export interface ModelStreamConfig {
   idleTimeoutMs: number;

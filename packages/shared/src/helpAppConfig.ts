@@ -7,6 +7,7 @@ const helpConfigSchema = z.object({
     .object({
       "zh-CN": z.string().optional().catch(undefined),
       "en-US": z.string().optional().catch(undefined),
+      "vi-VN": z.string().optional().catch(undefined),
     })
     .optional()
     .catch(undefined),

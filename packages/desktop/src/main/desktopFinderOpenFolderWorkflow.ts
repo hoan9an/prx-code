@@ -8,9 +8,10 @@ const WORKFLOW_NAME = "Open in PRX Code.workflow";
 const WORKFLOW_BUNDLE_ID = "com.vibeprx.code.finder-open-workflow";
 const WORKFLOW_VERSION = "5";
 // Finder 服务菜单只内置中英；其它界面语言用英文。
-const SERVICES_MENU_LABELS: Record<"zh-CN" | "en-US", string> = {
+const SERVICES_MENU_LABELS: Record<"zh-CN" | "en-US" | "vi-VN", string> = {
   "zh-CN": "在PRX Code中打开",
   "en-US": "Open in PRX Code",
+  "vi-VN": "Mở trong PRX Code",
 };
 
 const workflowScript = `first=""
@@ -37,6 +38,7 @@ function escapeXml(value: string): string {
 }
 
 function getServicesMenuLabel(locale: Locale): string {
+  if (locale === "vi-VN") return SERVICES_MENU_LABELS["vi-VN"];
   return SERVICES_MENU_LABELS[toZhOrEnLocale(locale)];
 }
 

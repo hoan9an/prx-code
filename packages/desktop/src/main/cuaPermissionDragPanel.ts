@@ -228,6 +228,7 @@ export function createRealCuaPermissionPanelWindow(deps: {
         preload: deps.preloadPath,
         contextIsolation: true,
         nodeIntegration: false,
+        sandbox: true,
       },
     });
 

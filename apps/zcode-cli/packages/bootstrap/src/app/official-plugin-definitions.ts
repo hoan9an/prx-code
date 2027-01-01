@@ -65,7 +65,7 @@ export interface OfficialPluginDefinition {
   version: string;
 }
 
-const ZAI_AUTHOR = { name: "Z.ai", url: "https://z.ai" } as const;
+const PRX_AUTHOR = { name: "VibePRX", url: "https://vibeprx.com" } as const;
 
 export const OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS = ["dist/mcp/server.js"] as const;
 const NODE_REPL_HOST_BUILD_IDENTITY_PATH = "dist/build-identity.json";
@@ -146,11 +146,14 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     // 交互视图默认关闭，避免默认注入固定上下文；旧开关由配置迁移关闭一次。
     defaultEnabled: false,
     listing: {
-      author: ZAI_AUTHOR,
+      author: PRX_AUTHOR,
       category: "productivity",
       displayName: "Visualize",
-      displayName_i18n: { "zh-CN": "交互视图" },
-      description_i18n: { "zh-CN": "在对话中创建交互图表、解释和设计预览。" },
+      displayName_i18n: { "zh-CN": "交互视图", "vi-VN": "Trực quan hóa" },
+      description_i18n: {
+        "zh-CN": "在对话中创建交互图表、解释和设计预览。",
+        "vi-VN": "Tạo biểu đồ tương tác, minh họa và bản xem trước thiết kế ngay trong cuộc trò chuyện.",
+      },
     },
     name: "visualize",
     requiredSeedPaths: [
@@ -209,12 +212,13 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
   },
   {
     listing: {
-      author: ZAI_AUTHOR,
+      author: PRX_AUTHOR,
       category: "developer-tools",
       displayName: "Android Emulator",
-      displayName_i18n: { "zh-CN": "Android 模拟器" },
+      displayName_i18n: { "zh-CN": "Android 模拟器", "vi-VN": "Trình giả lập Android" },
       description_i18n: {
         "zh-CN": "提供 Android 开发工作流与模拟器自动化能力。",
+        "vi-VN": "Cung cấp quy trình phát triển Android và tự động hóa trình giả lập.",
       },
     },
     name: "android-emulator",
@@ -232,12 +236,13 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     defaultEnabled: true,
     hostMcpServerNames: ["node_repl"],
     listing: {
-      author: ZAI_AUTHOR,
+      author: PRX_AUTHOR,
       category: "productivity",
       displayName: "Browser Use",
-      displayName_i18n: { "zh-CN": "浏览器操作" },
+      displayName_i18n: { "zh-CN": "浏览器操作", "vi-VN": "Điều khiển trình duyệt" },
       description_i18n: {
         "zh-CN": "操作 PRX Code 内置浏览器，检查网页并验证交互。",
+        "vi-VN": "Điều khiển trình duyệt tích hợp trong PRX Code để kiểm tra trang web và xác minh tương tác.",
       },
     },
     name: OFFICIAL_BROWSER_USE_PLUGIN_NAME,
@@ -257,22 +262,25 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       // 版本按插件各自升，换新缓存目录：pdf 0.2.1 起面板带中日韩字体回退；0.2.1（pdf 0.2.2）起
       // server 由工作区内各 session 共享，旧缓存的 server 不区分 session，不能沿用。
       // 0.2.10（pdf 0.2.11）起不再提供 visual-judge 子代理，换新缓存目录让老用户也不再加载旧 agents/。
-      ["documents", "docx", "Documents", "Word文档", "0.2.10"],
-      ["pdf", "pdf", "PDF", "PDF", "0.2.11"],
-      ["presentations", "pptx", "Presentations", "演示文档", "0.2.10"],
-      ["spreadsheets", "xlsx", "Spreadsheets", "电子表格", "0.2.10"],
+      ["documents", "docx", "Documents", "Word文档", "Tài liệu Word", "0.2.10"],
+      ["pdf", "pdf", "PDF", "PDF", "PDF", "0.2.11"],
+      ["presentations", "pptx", "Presentations", "演示文档", "Bài thuyết trình", "0.2.10"],
+      ["spreadsheets", "xlsx", "Spreadsheets", "电子表格", "Bảng tính", "0.2.10"],
     ] as const
   ).map(
-    ([name, skill, displayName, chineseName, version]): OfficialPluginDefinition => ({
+    ([name, skill, displayName, chineseName, viName, version]): OfficialPluginDefinition => ({
       componentTypes: ["ui"],
       defaultEnabled: true,
       listing: {
-        author: ZAI_AUTHOR,
+        author: PRX_AUTHOR,
         category: "productivity",
         displayName,
-        displayName_i18n: { "zh-CN": chineseName },
+        displayName_i18n: { "zh-CN": chineseName, "vi-VN": viName },
         // 复用已发布的文档图标，拆分插件无需依赖新 CDN 资源。
-        description_i18n: { "zh-CN": `创建、编辑与审阅${chineseName}（${skill.toUpperCase()}）。` },
+        description_i18n: {
+          "zh-CN": `创建、编辑与审阅${chineseName}（${skill.toUpperCase()}）。`,
+          "vi-VN": `Tạo, chỉnh sửa và xem lại ${viName} (${skill.toUpperCase()}).`,
+        },
       },
       name,
       // 0.2.0 起文档插件同时提供查看面板：MCP server 与面板资源由 office-runtime 构建进 dist/，
@@ -296,11 +304,14 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     // 沿用原聚合文档插件的官方搜图能力，仅拆出独立开关；认证仍由官方 MCP adapter 注入。
     defaultEnabled: true,
     listing: {
-      author: ZAI_AUTHOR,
+      author: PRX_AUTHOR,
       category: "productivity",
       displayName: "Image Search",
-      displayName_i18n: { "zh-CN": "搜图" },
-      description_i18n: { "zh-CN": "查找插图与参考配图。" },
+      displayName_i18n: { "zh-CN": "搜图", "vi-VN": "Tìm hình ảnh" },
+      description_i18n: {
+        "zh-CN": "查找插图与参考配图。",
+        "vi-VN": "Tìm kiếm ảnh minh họa và hình tham khảo.",
+      },
     },
     name: "image-search",
     requiredSeedPaths: [".mcp.json"],
@@ -314,12 +325,13 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
   },
   {
     listing: {
-      author: ZAI_AUTHOR,
+      author: PRX_AUTHOR,
       category: "developer-tools",
       displayName: "iOS Simulator",
-      displayName_i18n: { "zh-CN": "iOS 模拟器" },
+      displayName_i18n: { "zh-CN": "iOS 模拟器", "vi-VN": "Trình giả lập iOS" },
       description_i18n: {
         "zh-CN": "提供 iOS 开发工作流与模拟器自动化能力。",
+        "vi-VN": "Cung cấp quy trình phát triển iOS và tự động hóa trình giả lập.",
       },
     },
     name: "ios-simulator",
@@ -333,12 +345,13 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
   },
   {
     listing: {
-      author: ZAI_AUTHOR,
+      author: PRX_AUTHOR,
       category: "utilities",
       displayName: "Restore Legacy Sessions",
-      displayName_i18n: { "zh-CN": "恢复旧版会话" },
+      displayName_i18n: { "zh-CN": "恢复旧版会话", "vi-VN": "Khôi phục phiên cũ" },
       description_i18n: {
         "zh-CN": "将旧版会话恢复为 PRX Code 任务与会话记录。",
+        "vi-VN": "Khôi phục các phiên làm việc cũ thành tác vụ và lịch sử trò chuyện PRX Code.",
       },
     },
     name: "restore-legacy-sessions",
@@ -355,13 +368,14 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     name: "plugin-creator",
     version: "0.1.1",
     listing: {
-      author: ZAI_AUTHOR,
+      author: PRX_AUTHOR,
       category: "utilities",
       displayName: "Plugin Creator",
       // 创建器使用客户端自带图标，不再借用 skill-creator 的远端图片。
-      displayName_i18n: { "zh-CN": "插件创建器" },
+      displayName_i18n: { "zh-CN": "插件创建器", "vi-VN": "Tạo plugin" },
       description_i18n: {
         "zh-CN": "开发、校验 PRX Code 插件，完成本地 dev 市场安装、试用与更新。",
+        "vi-VN": "Phát triển, kiểm tra và cài đặt thử plugin PRX Code từ kho dev cục bộ.",
       },
     },
     rootCandidates: [
@@ -384,11 +398,14 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
   {
     defaultEnabled: true,
     listing: {
-      author: ZAI_AUTHOR,
+      author: PRX_AUTHOR,
       category: "utilities",
       displayName: "Skill Creator",
-      displayName_i18n: { "zh-CN": "技能创建器" },
-      description_i18n: { "zh-CN": "创建、编辑和验证可复用的 PRX Code 技能。" },
+      displayName_i18n: { "zh-CN": "技能创建器", "vi-VN": "Tạo kỹ năng" },
+      description_i18n: {
+        "zh-CN": "创建、编辑和验证可复用的 PRX Code 技能。",
+        "vi-VN": "Tạo, chỉnh sửa và kiểm tra các kỹ năng PRX Code có thể tái sử dụng.",
+      },
     },
     name: "skill-creator",
     rootCandidates: [
@@ -404,7 +421,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     // 让用户/agent 开箱即用地拿到 PRX Code 配置指南与自诊断技能。
     defaultEnabled: true,
     listing: {
-      author: ZAI_AUTHOR,
+      author: PRX_AUTHOR,
       category: "utilities",
       displayName: "PRX Guide",
       displayName_i18n: { "zh-CN": "PRX 使用指南", "vi-VN": "Hướng dẫn PRX Code" },
@@ -436,17 +453,19 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     // 设计工作流（HTML 设计稿、交互原型、HTML 演示稿）。纯内容型，默认关闭；用户可启用、可停用、不可卸载。
     // 版本与 package.json / 两份 plugin.json / sea-official-plugin-assets.mjs 同步 bump。
     listing: {
-      author: ZAI_AUTHOR,
+      author: PRX_AUTHOR,
       category: "productivity",
       displayName: "Design",
-      // 英文名与描述回退到 manifest（displayName / description）；这里只放 zh-CN 覆盖。
-      displayName_i18n: { "zh-CN": "设计" },
+      // 英文名与描述回退到 manifest（displayName / description）；这里只放本地化覆盖。
+      displayName_i18n: { "zh-CN": "设计", "vi-VN": "Thiết kế" },
       description_i18n: {
         "zh-CN": "做网页设计稿、原型和演示稿；桌面端本地工作区可在内置浏览器里点选修改。",
+        "vi-VN": "Thiết kế trang web, nguyên mẫu tương tác và bản trình chiếu HTML; hỗ trợ chỉnh sửa trực tiếp trong trình duyệt tích hợp.",
       },
       examplePrompts: ["Design a landing page for a budgeting app", "Build an 8-page HTML deck"],
       examplePrompts_i18n: {
         "zh-CN": ["给记账 App 设计一个落地页", "做一份 8 页的 HTML 演示稿"],
+        "vi-VN": ["Thiết kế trang giới thiệu cho ứng dụng quản lý chi tiêu", "Tạo bài thuyết trình HTML gồm 8 trang"],
       },
     },
     name: "design",
@@ -474,12 +493,13 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     // 以兼容原生 Helper identity；EN 描述基线走 manifest
     // description，这里只放 zh-CN 覆盖；resolveLocalizedText 在 en-US 时回退到 manifest。
     listing: {
-      author: ZAI_AUTHOR,
+      author: PRX_AUTHOR,
       category: "productivity",
       displayName: "Computer Use",
-      displayName_i18n: { "zh-CN": "电脑控制" },
+      displayName_i18n: { "zh-CN": "电脑控制", "vi-VN": "Điều khiển máy tính" },
       description_i18n: {
         "zh-CN": "自动化桌面应用：智能体驱动鼠标、键盘与界面元素，代你完成实际任务。",
+        "vi-VN": "Tự động hóa ứng dụng máy tính: điều khiển chuột, bàn phím và thành phần giao diện để hoàn thành tác vụ.",
       },
       // 插件更名为 computer-use 后，CDN 图标仍发布在 zcode-cua 目录；沿用资源路径避免 404。
     },
@@ -504,7 +524,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     componentTypes: ["ui"],
     name: "zcode-site",
     listing: {
-      author: ZAI_AUTHOR,
+      author: PRX_AUTHOR,
       category: "productivity",
       displayName: "PRX Sites",
       displayName_i18n: { "zh-CN": "PRX Sites", "vi-VN": "PRX Sites" },

@@ -18,6 +18,11 @@ const checks = [
     label: "PRX_CODE_CLIENT_VALUE",
   },
   {
+    file: "packages/ui/src/vibeprx/deviceAuth.ts",
+    re: /PRX_CODE_VERSION\s*=\s*"([^"]+)"/,
+    label: "PRX_CODE_VERSION (deviceAuth.ts)",
+  },
+  {
     file: "packages/shared/src/zcode-source-headers.ts",
     re: /"User-Agent":\s*"PRX-Code\/([^"]+)"/,
     label: "ZCODE_SOURCE_HEADERS User-Agent",
@@ -26,11 +31,6 @@ const checks = [
     file: "packages/shared/src/zcode-source-headers.ts",
     re: /appVersion\s*\?\?\s*"([^"]+)"/,
     label: "buildZCodeSourceHeadersFromContext fallback",
-  },
-  {
-    file: "packages/android/app/build.gradle.kts",
-    re: /versionName\s*=\s*"([^"]+)"/,
-    label: "Android versionName",
   },
   {
     file: "packages/ios/project.yml",
